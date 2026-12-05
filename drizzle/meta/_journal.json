@@ -36,6 +36,41 @@
       "when": 1789222235474,
       "tag": "0004_awesome_layla_miller",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795997173795,
+      "tag": "0005_customers",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795999437993,
+      "tag": "0006_teams_members_projects",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796075223463,
+      "tag": "0007_projects_customer_link",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796075230897,
+      "tag": "0008_project_members",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796076070971,
+      "tag": "0009_project_links",
+      "breakpoints": true
     }
   ]
 }
