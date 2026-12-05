@@ -9,7 +9,14 @@ export const updateProfileSchema = z
   .object({
     preferredName: z.string().max(120).nullable(),
 
-    photoUrl: z.url().nullable(),
+    // Only http(s): never javascript:, data: or file: URLs.
+    photoUrl: z
+      .url()
+      .max(500)
+      .refine((value) => /^https?:\/\//i.test(value), {
+        message: "Photo URL must start with http:// or https://",
+      })
+      .nullable(),
 
     location: z.string().max(160).nullable(),
 

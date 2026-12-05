@@ -156,6 +156,14 @@ export class ProfileRepository {
     return row ?? null;
   }
 
+  /** users.image is the photo shown everywhere (sidebar, members, teams). */
+  async setUserImage(userId: string, image: string | null) {
+    await db
+      .update(users)
+      .set({ image, updatedAt: new Date() })
+      .where(eq(users.id, userId));
+  }
+
   async upsertProfile(
     userId: string,
     data: UpdateProfileInput,

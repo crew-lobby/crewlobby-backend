@@ -39,6 +39,11 @@ export const errorMiddleware: ErrorRequestHandler = (
     });
   }
 
+  // Errors from express body parsers (e.g. a file over the size limit).
+  if (error?.type === "entity.too.large") {
+    return response.status(413).json({ message: "The file is too large" });
+  }
+
   if (isBetterAuthAPIError(error)) {
     return response.status(error.statusCode ?? 400).json({
       message: error.body?.message ?? error.message,

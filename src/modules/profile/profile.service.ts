@@ -1,3 +1,9 @@
+import {
+  ALLOWED_IMAGE_TYPES,
+  deleteAvatarIfLocal,
+  detectImageType,
+  saveAvatar,
+} from "../../lib/uploads.js";
 import { AppError } from "../../shared/errors/app-error.js";
 import { ProfileRepository } from "./profile.repository.js";
 import type {
@@ -164,11 +170,22 @@ export class ProfileService {
       }
     }
 
+    // A new photo link replaces the photo everywhere; an unchanged one is left alone.
+    const previousProfile = await this.repository.findProfile(userId);
+    const photoChanged =
+      profileFields.photoUrl !== undefined &&
+      profileFields.photoUrl !== (previousProfile?.photoUrl ?? null);
+
     if (Object.keys(profileFields).length > 0) {
       await this.repository.upsertProfile(
         userId,
         profileFields,
       );
+    }
+
+    if (photoChanged) {
+      await this.repository.setUserImage(userId, profileFields.photoUrl ?? null);
+      await deleteAvatarIfLocal(previousProfile?.photoUrl);
     }
 
     if (hasEmploymentChanges) {
@@ -189,5 +206,40 @@ export class ProfileService {
       organizationId,
       userId,
     );
+  }
+
+  /** Stores an uploaded photo and makes it the person's photo everywhere. */
+  async uploadPhoto(
+    organizationId: string,
+    userId: string,
+    data: unknown,
+  ): Promise<ProfileView> {
+    const membership = await this.repository.findMembership(organizationId, userId);
+
+    if (!membership) {
+      throw new AppError(404, "This person is not part of your organization");
+    }
+
+    if (!Buffer.isBuffer(data) || data.length === 0) {
+      throw new AppError(
+        415,
+        `Send the image as the request body with one of: ${ALLOWED_IMAGE_TYPES.join(", ")}`,
+      );
+    }
+
+    const type = detectImageType(data);
+
+    if (!type) {
+      throw new AppError(400, "The file must be a PNG, JPEG, WebP or GIF image");
+    }
+
+    const previousProfile = await this.repository.findProfile(userId);
+    const url = await saveAvatar(userId, data, type.ext);
+
+    await this.repository.upsertProfile(userId, { photoUrl: url });
+    await this.repository.setUserImage(userId, url);
+    await deleteAvatarIfLocal(previousProfile?.photoUrl);
+
+    return this.getProfile(organizationId, userId);
   }
 }

@@ -1,9 +1,11 @@
-import { Router } from "express";
+import express, { Router } from "express";
 
 import {
   getProfileController,
   updateProfileController,
+  uploadProfilePhotoController,
 } from "./profile.controller.js";
+import { ALLOWED_IMAGE_TYPES, MAX_AVATAR_BYTES } from "../../lib/uploads.js";
 
 import {
   requireActiveOrganization,
@@ -29,4 +31,15 @@ profileRouter.patch(
     "update",
   ),
   updateProfileController,
+);
+// The photo is sent as the raw request body (Content-Type: image/png, ...).
+profileRouter.put(
+  "/:userId/photo",
+  requireSelfOrPermission(
+    (request) => String(request.params.userId),
+    "profile",
+    "update",
+  ),
+  express.raw({ type: ALLOWED_IMAGE_TYPES, limit: MAX_AVATAR_BYTES }),
+  uploadProfilePhotoController,
 );

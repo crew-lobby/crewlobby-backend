@@ -50,3 +50,20 @@ export const updateProfileController: RequestHandler = async (
     return next(error);
   }
 };
+export const uploadProfilePhotoController: RequestHandler = async (
+  request,
+  response,
+  next,
+) => {
+  try {
+    const result = await profileService.uploadPhoto(
+      response.locals.auth.organizationId,
+      String(request.params.userId),
+      request.body,
+    );
+
+    return response.json(result);
+  } catch (error) {
+    return next(error);
+  }
+};
