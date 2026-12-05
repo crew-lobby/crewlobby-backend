@@ -33,6 +33,13 @@ export const statement = {
     "update",
     "delete",
   ],
+
+  customer: [
+    "read",
+    "create",
+    "update",
+    "delete",
+  ],
 } as const;
 
 export const ac = createAccessControl(statement);
@@ -41,6 +48,7 @@ export const user = ac.newRole({
   project: ["list"],
   profile: ["read"],
   team: ["read"],
+  customer: ["read"],
 });
 
 export const manager = ac.newRole({
@@ -51,6 +59,7 @@ export const manager = ac.newRole({
   ],
   profile: ["read"],
   team: ["read"],
+  customer: ["read", "create", "update"],
 });
 
 export const admin = ac.newRole({
@@ -81,6 +90,8 @@ export const admin = ac.newRole({
     "update",
     "delete",
   ],
+
+  customer: ["read", "create", "update", "delete"],
 });
 
 export const owner = ac.newRole({
@@ -119,4 +130,6 @@ export const owner = ac.newRole({
     "update",
     "delete",
   ],
+
+  customer: ["read", "create", "update", "delete"],
 });

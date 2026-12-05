@@ -1,6 +1,7 @@
 import { Router } from "express";
 
 import { authRouter } from "../modules/auth/auth.routes.js";
+import { customersRouter } from "../modules/customers/customers.routes.js";
 import { healthRouter } from "../modules/health/health.routes.js";
 import { organizationRouter } from "../modules/organization/organization.routes.js";
 import { profileRouter } from "../modules/profile/profile.routes.js";
@@ -15,3 +16,4 @@ routes.use("/organizations", organizationRouter);
 routes.use("/projects", projectsRouter);
 routes.use("/profile", profileRouter);
 routes.use("/teams", teamsRouter);
+routes.use("/customers", customersRouter);
