@@ -5,6 +5,7 @@ import {
   getMyRoleController,
   listInvitationsController,
   listMembersController,
+  listPeopleController,
   removeMemberController,
   updateMemberRoleController,
 } from "./organization.controller.js";
@@ -39,3 +40,10 @@ organizationRouter.delete(
 );
 organizationRouter.get("/members/me/role", getMyRoleController);
 organizationRouter.get("/members/me/permissions", getMyPermissionsController);
+// Everyone in the workspace, for the People page. "profile read" is enough:
+// it shows what a profile page already shows, not member administration.
+organizationRouter.get(
+  "/people",
+  requirePermission("profile", "read"),
+  listPeopleController,
+);

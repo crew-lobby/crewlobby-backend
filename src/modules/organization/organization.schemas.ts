@@ -21,3 +21,10 @@ export const removeMemberSchema = z.object({
 });
 
 export type RemoveMemberSchema = z.infer<typeof removeMemberSchema>;
+export const listPeopleQuerySchema = z
+  .object({
+    search: z.string().trim().min(1).max(100).optional(),
+    teamId: z.string().uuid().optional(),
+    role: z.enum(roleValues).optional(),
+  })
+  .strict();

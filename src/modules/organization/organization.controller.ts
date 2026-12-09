@@ -2,6 +2,7 @@ import type { RequestHandler } from "express";
 
 import {
   listMembersQuerySchema,
+  listPeopleQuerySchema,
   removeMemberSchema,
   updateMemberRoleSchema,
 } from "./organization.schemas.js";
@@ -105,6 +106,23 @@ export const getMyPermissionsController: RequestHandler = async (
     const result = await organizationService.getMyPermissions(request.headers);
 
     return response.json(result);
+  } catch (error) {
+    return next(error);
+  }
+};
+export const listPeopleController: RequestHandler = async (
+  request,
+  response,
+  next,
+) => {
+  try {
+    const query = listPeopleQuerySchema.parse(request.query);
+    const data = await organizationService.listPeople({
+      ...query,
+      organizationId: response.locals.auth.organizationId,
+    });
+
+    return response.json({ data });
   } catch (error) {
     return next(error);
   }

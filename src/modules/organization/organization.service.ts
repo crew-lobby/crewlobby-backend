@@ -2,9 +2,12 @@ import { fromNodeHeaders } from "better-auth/node";
 import type { IncomingHttpHeaders } from "node:http";
 
 import { auth } from "../../lib/auth.js";
+import { OrganizationRepository } from "./organization.repository.js";
 import { user, manager, admin, owner } from "../../lib/permissions.js";
 import type {
   ListInvitationsInput,
+  ListPeopleInput,
+  Person,
   ListMembersInput,
   MemberPermissions,
   MemberRole,
@@ -15,6 +18,12 @@ import type {
 const roles = { user, manager, admin, owner };
 
 export class OrganizationService {
+  constructor(private readonly repository = new OrganizationRepository()) {}
+
+  async listPeople(input: ListPeopleInput): Promise<Person[]> {
+    return this.repository.listPeople(input);
+  }
+
   async updateMemberRole(
     input: UpdateMemberRoleInput,
     headers: IncomingHttpHeaders,
