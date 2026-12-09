@@ -26,6 +26,19 @@ export const auth = betterAuth({
     enabled: true,
   },
 
+  // Throttles abuse (credential stuffing, mass sign-ups). Better Auth turns
+  // this off in development, so it is enabled here on purpose.
+  rateLimit: {
+    enabled: true,
+    window: 60,
+    max: 100,
+    customRules: {
+      "/sign-in/email": { window: 60, max: 5 },
+      "/sign-up/email": { window: 60, max: 5 },
+      "/forget-password": { window: 60, max: 3 },
+    },
+  },
+
   advanced: {
     database: {
       generateId: "uuid",

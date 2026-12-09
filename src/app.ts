@@ -10,6 +10,9 @@ import { UPLOADS_DIR } from "./lib/uploads.js";
 
 export const app = express();
 
+// Don't advertise the server software.
+app.disable("x-powered-by");
+
 app.use(
   cors({
     origin: env.FRONTEND_URL,
