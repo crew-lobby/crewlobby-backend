@@ -14,6 +14,7 @@ export const getProfileController: RequestHandler = async (
     const result = await profileService.getProfile(
       response.locals.auth.organizationId,
       String(request.params.userId),
+      response.locals.auth.user.id,
     );
 
     return response.json(result);

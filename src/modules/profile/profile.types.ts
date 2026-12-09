@@ -48,6 +48,19 @@ export type ProfileView = {
   > | null;
 
   employment: MembershipEmployment | null;
+
+  teams: { id: string; name: string; description: string | null }[];
+
+  /** Projects this person is on, limited to what the viewer may see. */
+  projects: {
+    id: string;
+    name: string;
+    code: string;
+    summary: string | null;
+    status: "active" | "paused" | "cancelled" | "completed";
+    progressPercent: number;
+    role: string;
+  }[];
 };
 
 export type UpdateProfileInput = Partial<{

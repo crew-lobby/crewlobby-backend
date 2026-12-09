@@ -2,6 +2,12 @@ import { alias } from "drizzle-orm/pg-core";
 import { and, eq } from "drizzle-orm";
 
 import { db } from "../../db/index.js";
+import { projectMembers, projects } from "../../db/schema/projects.js";
+import { teamMembers } from "../../db/schema/team-relations.js";
+import {
+  projectVisibilityCondition,
+  type ProjectAccess,
+} from "../projects/projects.access.js";
 import { member, teams, users } from "../../db/schema/index.js";
 import { profiles } from "../../db/schema/profile.js";
 import type {
@@ -162,6 +168,38 @@ export class ProfileRepository {
       .update(users)
       .set({ image, updatedAt: new Date() })
       .where(eq(users.id, userId));
+  }
+
+  async listTeams(organizationId: string, userId: string) {
+    return db
+      .select({ id: teams.id, name: teams.name, description: teams.description })
+      .from(teamMembers)
+      .innerJoin(teams, eq(teams.id, teamMembers.teamId))
+      .where(and(eq(teamMembers.userId, userId), eq(teams.organizationId, organizationId)))
+      .orderBy(teams.name);
+  }
+
+  async listProjects(organizationId: string, userId: string, viewer: ProjectAccess) {
+    return db
+      .select({
+        id: projects.id,
+        name: projects.name,
+        code: projects.code,
+        summary: projects.summary,
+        status: projects.status,
+        progressPercent: projects.progressPercent,
+        role: projectMembers.role,
+      })
+      .from(projectMembers)
+      .innerJoin(projects, eq(projects.id, projectMembers.projectId))
+      .where(
+        and(
+          eq(projectMembers.userId, userId),
+          eq(projects.companyId, organizationId),
+          projectVisibilityCondition(viewer),
+        ),
+      )
+      .orderBy(projects.name);
   }
 
   async upsertProfile(
