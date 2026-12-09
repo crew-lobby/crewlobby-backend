@@ -98,3 +98,22 @@ export const deleteCustomerController: RequestHandler = async (
     return next(error);
   }
 };
+
+export const uploadCustomerLogoController: RequestHandler = async (
+  request,
+  response,
+  next,
+) => {
+  try {
+    const { id } = customerIdParamSchema.parse(request.params);
+    const customer = await customersService.uploadLogo(
+      response.locals.auth.organizationId,
+      id,
+      request.body,
+    );
+
+    return response.json(customer);
+  } catch (error) {
+    return next(error);
+  }
+};

@@ -53,7 +53,7 @@ function publicPrefix(): string {
   return `${env.BETTER_AUTH_URL}/uploads/avatars/`;
 }
 
-/** Saves an avatar under a random name and returns its public URL. */
+/** Saves an image (a person's photo or a customer's logo) under a random name and returns its public URL. */
 export async function saveAvatar(userId: string, data: Buffer, ext: string): Promise<string> {
   await mkdir(AVATARS_DIR, { recursive: true });
 
@@ -64,10 +64,17 @@ export async function saveAvatar(userId: string, data: Buffer, ext: string): Pro
 }
 
 /** Deletes a previously uploaded avatar. URLs that are not ours are ignored. */
-export async function deleteAvatarIfLocal(url: string | null | undefined): Promise<void> {
+export async function deleteAvatarIfLocal(
+  url: string | null | undefined,
+  ownerId: string,
+): Promise<void> {
   if (!url || !url.startsWith(publicPrefix())) return;
 
   const fileName = path.basename(url.slice(publicPrefix().length));
+  // Only the owner's own file: a record can hold a link to someone else's upload,
+  // and changing it must never delete their image.
+  if (!fileName.startsWith(`${ownerId}-`)) return;
+
   // basename + the prefix check keep this inside the avatars folder.
   if (!/^[\w-]+\.(png|jpg|webp|gif)$/.test(fileName)) return;
 

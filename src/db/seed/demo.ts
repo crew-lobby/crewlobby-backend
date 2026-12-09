@@ -220,6 +220,8 @@ async function main() {
         country: "Brazil",
         timezone: def.timezone,
         website: def.website,
+        // Generated placeholder logo (abstract shapes), one per customer.
+        logoUrl: `https://api.dicebear.com/9.x/shapes/png?seed=${slug}&size=160`,
         socialLinks: [
           { platform: "LinkedIn", url: `https://www.linkedin.com/company/${slug}` },
           { platform: "Instagram", url: `https://www.instagram.com/${slug}` },

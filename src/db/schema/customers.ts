@@ -78,6 +78,8 @@ export const customers = pgTable(
 
     website: text("website"),
 
+    logoUrl: text("logo_url"),
+
     socialLinks: jsonb("social_links")
       .$type<CustomerSocialLink[]>()
       .notNull()

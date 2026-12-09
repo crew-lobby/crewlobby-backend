@@ -71,6 +71,13 @@
       "when": 1796076070971,
       "tag": "0009_project_links",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796768280642,
+      "tag": "0010_customer_logo",
+      "breakpoints": true
     }
   ]
 }

@@ -1,4 +1,4 @@
-import { Router } from "express";
+import express, { Router } from "express";
 
 import {
   createCustomerController,
@@ -6,7 +6,9 @@ import {
   getCustomerController,
   listCustomersController,
   updateCustomerController,
+  uploadCustomerLogoController,
 } from "./customers.controller.js";
+import { ALLOWED_IMAGE_TYPES, MAX_AVATAR_BYTES } from "../../lib/uploads.js";
 import {
   requireActiveOrganization,
   requirePermission,
@@ -40,4 +42,12 @@ customersRouter.delete(
   "/:id",
   requirePermission("customer", "delete"),
   deleteCustomerController,
+);
+
+// The logo is sent as the raw request body (Content-Type: image/png, ...).
+customersRouter.put(
+  "/:id/logo",
+  requirePermission("customer", "update"),
+  express.raw({ type: ALLOWED_IMAGE_TYPES, limit: MAX_AVATAR_BYTES }),
+  uploadCustomerLogoController,
 );

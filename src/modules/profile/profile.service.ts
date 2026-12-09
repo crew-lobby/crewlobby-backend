@@ -5,6 +5,7 @@ import {
   saveAvatar,
 } from "../../lib/uploads.js";
 import { AppError } from "../../shared/errors/app-error.js";
+import { getProjectAccess } from "../projects/projects.access.js";
 import { ProfileRepository } from "./profile.repository.js";
 import type {
   ProfileView,
@@ -22,6 +23,8 @@ export class ProfileService {
   async getProfile(
     organizationId: string,
     userId: string,
+    // Who is looking: decides which private projects are listed.
+    viewerId: string = userId,
   ): Promise<ProfileView> {
     const membership = await this.repository.findMembership(
       organizationId,
@@ -49,8 +52,16 @@ export class ProfileService {
         userId,
       );
 
+    const viewer = await getProjectAccess(organizationId, viewerId);
+    const [teams, projects] = await Promise.all([
+      this.repository.listTeams(organizationId, userId),
+      this.repository.listProjects(organizationId, userId, viewer),
+    ]);
+
     return {
       userId,
+      teams,
+      projects,
       name: targetUser.name,
       email: targetUser.email,
       image: targetUser.image,
@@ -185,7 +196,7 @@ export class ProfileService {
 
     if (photoChanged) {
       await this.repository.setUserImage(userId, profileFields.photoUrl ?? null);
-      await deleteAvatarIfLocal(previousProfile?.photoUrl);
+      await deleteAvatarIfLocal(previousProfile?.photoUrl, userId);
     }
 
     if (hasEmploymentChanges) {
@@ -238,7 +249,7 @@ export class ProfileService {
 
     await this.repository.upsertProfile(userId, { photoUrl: url });
     await this.repository.setUserImage(userId, url);
-    await deleteAvatarIfLocal(previousProfile?.photoUrl);
+    await deleteAvatarIfLocal(previousProfile?.photoUrl, userId);
 
     return this.getProfile(organizationId, userId);
   }

@@ -1,3 +1,9 @@
+import {
+  ALLOWED_IMAGE_TYPES,
+  deleteAvatarIfLocal,
+  detectImageType,
+  saveAvatar,
+} from "../../lib/uploads.js";
 import { AppError } from "../../shared/errors/app-error.js";
 import { CustomersRepository } from "./customers.repository.js";
 import type {
@@ -82,6 +88,11 @@ export class CustomersService {
       throw new AppError(409, DUPLICATE_NAME_MESSAGE);
     }
 
+    const previous =
+      data.logoUrl !== undefined
+        ? await this.repository.findById(organizationId, customerId)
+        : null;
+
     try {
       const customer = await this.repository.update(
         organizationId,
@@ -91,6 +102,10 @@ export class CustomersService {
 
       if (!customer) {
         throw new AppError(404, "Customer not found");
+      }
+
+      if (previous && previous.logoUrl !== customer.logoUrl) {
+        await deleteAvatarIfLocal(previous.logoUrl, customerId);
       }
 
       return customer;
@@ -107,7 +122,7 @@ export class CustomersService {
    * projects cannot be removed; mark it `inactive` instead.
    */
   async delete(organizationId: string, customerId: string): Promise<void> {
-    await this.getById(organizationId, customerId);
+    const customer = await this.getById(organizationId, customerId);
 
     const linkedProjects = await this.repository.countLinkedProjects(
       organizationId,
@@ -124,6 +139,7 @@ export class CustomersService {
 
     try {
       await this.repository.delete(organizationId, customerId);
+      await deleteAvatarIfLocal(customer.logoUrl, customerId);
     } catch (error) {
       // A project was linked between the check above and the delete: the
       // database (FK RESTRICT) refuses it, and we answer the same 409.
@@ -135,5 +151,36 @@ export class CustomersService {
       }
       throw error;
     }
+  }
+
+  /** Stores an uploaded image as the customer's logo. */
+  async uploadLogo(
+    organizationId: string,
+    customerId: string,
+    data: unknown,
+  ): Promise<Customer> {
+    const previous = await this.getById(organizationId, customerId);
+
+    if (!Buffer.isBuffer(data) || data.length === 0) {
+      throw new AppError(
+        415,
+        `Send the image as the request body with one of: ${ALLOWED_IMAGE_TYPES.join(", ")}`,
+      );
+    }
+
+    const type = detectImageType(data);
+
+    if (!type) {
+      throw new AppError(400, "The file must be a PNG, JPEG, WebP or GIF image");
+    }
+
+    const logoUrl = await saveAvatar(customerId, data, type.ext);
+    const customer = await this.repository.update(organizationId, customerId, { logoUrl });
+
+    if (!customer) throw new AppError(404, "Customer not found");
+
+    await deleteAvatarIfLocal(previous.logoUrl, customerId);
+
+    return customer;
   }
 }

@@ -114,6 +114,7 @@ export const createCustomerSchema = z
     country: optionalText(100),
     timezone: timezoneSchema.nullish().transform((value) => value ?? null),
     website: urlSchema.nullish().transform((value) => value ?? null),
+    logoUrl: urlSchema.nullish().transform((value) => value ?? null),
     socialLinks: z.array(socialLinkSchema).max(20).default([]),
     contacts: contactsSchema.default([]),
   })
@@ -137,6 +138,7 @@ export const updateCustomerSchema = z
     country: createCustomerSchema.shape.country,
     timezone: createCustomerSchema.shape.timezone,
     website: createCustomerSchema.shape.website,
+    logoUrl: createCustomerSchema.shape.logoUrl,
     socialLinks: z.array(socialLinkSchema).max(20),
     contacts: contactsSchema,
   })
